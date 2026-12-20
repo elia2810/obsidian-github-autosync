@@ -1,0 +1,10 @@
+{
+	"id": "github-autosync",
+	"name": "GitHub AutoSync",
+	"version": "1.0.0",
+	"minAppVersion": "1.5.0",
+	"description": "Sync your vault with a GitHub repository via the GitHub API, no git required. Works on mobile.",
+	"author": "elia2810",
+	"isDesktopOnly": false,
+	"authorUrl": "https://github.com/elia2810"
+}

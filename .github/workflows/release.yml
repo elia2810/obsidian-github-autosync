@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Controlla che il tag corrisponda alla versione del manifest
+        run: |
+          v=$(node -p "require('./manifest.json').version")
+          [ "$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} diverso da manifest $v"; exit 1; }
+      - name: Crea la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p github-autosync && cp main.js manifest.json styles.css github-autosync/
+          zip -r github-autosync.zip github-autosync
+          files="main.js manifest.json styles.css github-autosync.zip"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # release già creata a mano: aggiunge (o sostituisce) i file compilati
+            gh release upload "$GITHUB_REF_NAME" $files --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $files --title "$GITHUB_REF_NAME" --generate-notes
+          fi
